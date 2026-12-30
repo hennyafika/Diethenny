@@ -3,25 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Diethenny: menu dan berat harian</title>
-<meta name="description" content="Pemantau diet harian dengan menu Indonesia tanpa pisang.">
-<meta name="theme-color" content="#0f5c46">
+<meta name="color-scheme" content="only light">
+<title>Diethenny: menu, olahraga, dan berat harian</title>
+<meta name="description" content="Pemantau diet harian dengan menu Indonesia tanpa pisang dan olahraga di rumah tanpa alat.">
+<meta name="theme-color" content="#fff3ec">
 <link rel="manifest" crossorigin="use-credentials" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="font/rubik-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="app"></main>
 <nav aria-label="Navigasi utama">
-  <button data-tab="hari">Hari ini</button>
-  <button data-tab="menu">Menu</button>
-  <button data-tab="progres">Progres</button>
-  <button data-tab="atur">Pengaturan</button>
+  <button data-tab="hari"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Hari ini</button>
+  <button data-tab="gerak"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Olahraga</button>
+  <button data-tab="menu"><svg viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7h-3V7c0-3 2-4 3-4z"/></svg>Menu</button>
+  <button data-tab="progres"><svg viewBox="0 0 24 24"><path d="M3 5l6 7 4-3 8 9M21 12v6h-6"/></svg>Berat</button>
+  <button data-tab="atur"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Atur</button>
 </nav>
+<dialog id="detail" aria-label="Panduan gerakan"></dialog>
+<dialog id="latihan" aria-label="Latihan berjalan"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>Aplikasi ini memerlukan JavaScript.</noscript>
 <script src="menu.js"></script>
+<script src="gerak.js"></script>
+<script src="gambar.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
