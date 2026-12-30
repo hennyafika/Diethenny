@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diethenny: menu dan berat harian</title>
+<meta name="description" content="Pemantau diet harian dengan menu Indonesia tanpa pisang.">
+<meta name="theme-color" content="#0f5c46">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app"></main>
+<nav aria-label="Navigasi utama">
+  <button data-tab="hari">Hari ini</button>
+  <button data-tab="menu">Menu</button>
+  <button data-tab="progres">Progres</button>
+  <button data-tab="atur">Pengaturan</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Aplikasi ini memerlukan JavaScript.</noscript>
+<script src="menu.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
