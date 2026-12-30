@@ -7,7 +7,7 @@ Aplikasi pemantau diet harian dengan menu Indonesia tanpa pisang. Web app statis
 - **Progres:** grafik berat dibanding rencana, tahapan target, dan riwayat
 - **Pengaturan:** profil, tenggat, makanan yang dihindari, dan cadangan data
 
-Pengaturan awal: perempuan 33 tahun, 80 kg ke 60 kg, tenggat 31 Desember 2027.
+Pengaturan awal: perempuan 33 tahun, 160 cm, 80 kg ke 60 kg, tenggat 31 Desember 2027.
 
 ## Cara memakai
 

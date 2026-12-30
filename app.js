@@ -15,13 +15,16 @@ const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const validDate = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(Date.parse(s));
 
 const defaults = () => ({
-  profil: { usia: 33, tinggi: 158, tinggiDiisi: false, awal: 80, target: 60, mulai: today(), tenggat: '2027-12-31', aktivitas: 1.375, hindari: 'pisang' },
+  profil: { usia: 33, tinggi: 160, awal: 80, target: 60, mulai: today(), tenggat: '2027-12-31', aktivitas: 1.375, hindari: 'pisang' },
   berat: {}, hari: {}, belanja: {}
 });
 function normal(x) {
   const d = defaults();
   if (!x || typeof x !== 'object' || !x.profil) return d;
   const p = { ...d.profil, ...x.profil };
+  // Data lama yang tingginya belum pernah diisi masih memakai perkiraan 158 cm.
+  if (p.tinggiDiisi === false) p.tinggi = d.profil.tinggi;
+  delete p.tinggiDiisi;
   for (const k of ['usia', 'tinggi', 'awal', 'target', 'aktivitas']) if (!(p[k] > 0)) p[k] = d.profil[k]; else p[k] = +p[k];
   if (!validDate(p.mulai)) p.mulai = d.profil.mulai;
   if (!validDate(p.tenggat)) p.tenggat = d.profil.tenggat;
@@ -86,7 +89,6 @@ function vHari() {
   const t = tgPilih, h = hari(t), c = hitung(t), tot = total(t), sisa = c.kkal - tot, now = today();
   const nama = t === now ? 'Hari ini' : t === addDays(now, -1) ? 'Kemarin' : tgl(t, { weekday: 'long' });
   return `<div class="row"><button data-act="geser" data-n="-1" aria-label="Hari sebelumnya">‹</button><div style="text-align:center"><h1>${nama}</h1><p class="soft">${tgl(t, { day: 'numeric', month: 'long', year: 'numeric' })}</p></div><button data-act="geser" data-n="1" aria-label="Hari berikutnya" ${t >= now ? 'disabled' : ''}>›</button></div>
-  ${db.profil.tinggiDiisi ? '' : `<form class="card" data-form="tinggi"><h3>Berapa tinggi badanmu?</h3><p class="soft">Dipakai untuk menghitung target kalori. Sementara ini dihitung dengan 158 cm.</p><div class="inline" style="display:flex;gap:8px;margin-top:10px"><input id="tb" name="tinggi" type="number" inputmode="numeric" min="130" max="210" required placeholder="cm" aria-label="Tinggi badan dalam cm"><button class="main">Simpan</button></div></form>`}
   <section class="card"><p class="soft">${sisa >= 0 ? 'Sisa kalori' : 'Lewat dari target'}</p><div class="big num">${f1(Math.abs(sisa))} <span style="font-size:1rem">kkal</span></div>
     <div class="bar ${sisa < 0 ? 'over' : ''}"><i style="width:${clamp(tot / c.kkal * 100, 0, 100)}%"></i></div><p class="soft num">${f1(tot)} dari ${f1(c.kkal)} kkal</p></section>
   <h2>Menu</h2><section class="card" style="margin:0">${Object.keys(SLOT).map(s => {
@@ -197,7 +199,6 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => {
   e.preventDefault(); const v = Object.fromEntries(new FormData(e.target)), p = db.profil;
   switch (e.target.dataset.form) {
-    case 'tinggi': p.tinggi = +v.tinggi; p.tinggiDiisi = true; toast('Target kalori diperbarui.'); break;
     case 'ekstra': {
       const nama = v.nama.trim(); if (!nama) return;
       ubahHari(tgPilih).ekstra.push({ nama, kkal: Math.round(+v.kkal) });
@@ -207,7 +208,7 @@ document.addEventListener('submit', e => {
     case 'profil': {
       if (+v.target >= +v.awal) return toast('Berat target harus lebih rendah dari berat awal.');
       if (!menuCukup(v.hindari)) return toast('Pantangan terlalu banyak sehingga ada waktu makan tanpa menu. Kurangi satu atau dua.');
-      Object.assign(p, { awal: +v.awal, target: +v.target, tinggi: +v.tinggi, usia: +v.usia, aktivitas: +v.aktivitas, mulai: v.mulai, tenggat: v.tenggat, hindari: v.hindari.trim(), tinggiDiisi: true });
+      Object.assign(p, { awal: +v.awal, target: +v.target, tinggi: +v.tinggi, usia: +v.usia, aktivitas: +v.aktivitas, mulai: v.mulai, tenggat: v.tenggat, hindari: v.hindari.trim() });
       toast('Pengaturan tersimpan.');
     }
   }
