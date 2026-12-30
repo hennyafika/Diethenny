@@ -11,7 +11,7 @@ Pengaturan awal: perempuan 33 tahun, 80 kg ke 60 kg, tenggat 31 Desember 2027.
 
 ## Cara memakai
 
-Unduh repo ini lalu buka `index.html`. Untuk dipakai di HP, aktifkan GitHub Pages di
+Unduh repo ini lalu buka `index.html`. Untuk dipakai di HP, deploy ke Vercel (tanpa build) atau aktifkan GitHub Pages di
 **Settings → Pages → Deploy from a branch → main / (root)**, buka alamatnya, lalu pilih
 **Tambahkan ke layar utama**.
 
