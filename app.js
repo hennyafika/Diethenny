@@ -15,8 +15,8 @@ const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const validDate = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(Date.parse(s));
 
 const defaults = () => ({
-  profil: { usia: 33, tinggi: 160, awal: 80, target: 60, mulai: today(), tenggat: '2027-12-31', aktivitas: 1.375, hindari: 'pisang' },
-  berat: {}, hari: {}, belanja: {}
+  profil: { usia: 33, tinggi: 160, awal: 80, target: 60, mulai: MENU_MULAI, tenggat: '2027-09-30', aktivitas: 1.375, hindari: 'pisang' },
+  versi: 2, berat: {}, hari: {}, belanja: {}
 });
 function normal(x) {
   const d = defaults();
@@ -25,6 +25,8 @@ function normal(x) {
   // Data lama yang tingginya belum pernah diisi masih memakai perkiraan 158 cm.
   if (p.tinggiDiisi === false) p.tinggi = d.profil.tinggi;
   delete p.tinggiDiisi;
+  // Versi 2: program dimulai 6 Januari 2027 dengan target akhir September 2027.
+  if (!(x.versi >= 2)) { if (p.mulai < MENU_MULAI) p.mulai = MENU_MULAI; if (p.tenggat === '2027-12-31') p.tenggat = d.profil.tenggat; }
   for (const k of ['usia', 'tinggi', 'awal', 'target', 'aktivitas']) if (!(p[k] > 0)) p[k] = d.profil[k]; else p[k] = +p[k];
   if (!validDate(p.mulai)) p.mulai = d.profil.mulai;
   if (!validDate(p.tenggat)) p.tenggat = d.profil.tenggat;
@@ -36,7 +38,7 @@ function normal(x) {
     makan: Object.fromEntries(Object.entries(h.makan || {}).filter(([s, m]) => SLOT[s] && m && m.kkal >= 0)),
     ganti: h.ganti || {}, ekstra: (Array.isArray(h.ekstra) ? h.ekstra : []).filter(e => e && e.kkal > 0), air: clamp(+h.air || 0, 0, 8), gerak: !!h.gerak
   };
-  return { profil: p, berat, hari, belanja: x.belanja || {} };
+  return { versi: 2, profil: p, berat, hari, belanja: x.belanja || {} };
 }
 let db;
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { toast('Data gagal disimpan. Penyimpanan browser penuh atau diblokir.'); } }
@@ -50,21 +52,21 @@ function beratPada(t) {
   const k = Object.keys(db.berat).filter(x => x <= t).sort().pop();
   return k ? db.berat[k] : db.profil.awal;
 }
-// BMR Mifflin-St Jeor (perempuan). Defisit mengikuti tenggat, dibatasi 25% kebutuhan harian, minimum 1.200 kkal.
+// BMR Mifflin-St Jeor (perempuan). Defisit mengikuti tenggat, dibatasi 30% kebutuhan harian, minimum 1.200 kkal.
 function hitung(t) {
   const p = db.profil, b = beratPada(t);
   const butuh = (10 * b + 6.25 * p.tinggi - 5 * p.usia - 161) * p.aktivitas;
-  const sisa = Math.max(0, b - p.target), sisaHari = Math.max(1, dayNo(p.tenggat) - dayNo(t));
+  const sisa = Math.max(0, b - p.target), sisaHari = Math.max(1, dayNo(p.tenggat) - Math.max(dayNo(t), dayNo(p.mulai)));
   const perlu = sisa * 7700 / sisaHari;
-  const kkal = Math.max(1200, Math.round((butuh - Math.min(perlu, butuh * 0.25)) / 50) * 50);
-  return { b, butuh, sisa, sisaHari, kkal, perMinggu: sisa / sisaHari * 7, terlaluCepat: sisa > 0 && butuh - perlu < Math.min(1200, kkal) - 25 || perlu > butuh * 0.25 };
+  const kkal = Math.max(1200, Math.round((butuh - Math.min(perlu, butuh * 0.3)) / 50) * 50);
+  return { b, butuh, sisa, sisaHari, kkal, perMinggu: sisa / sisaHari * 7, terlaluCepat: sisa > 0 && butuh - perlu < Math.min(1200, kkal) - 25 || perlu > butuh * 0.3 };
 }
 const kataHindari = s => s.toLowerCase().split(',').map(x => x.trim()).filter(Boolean);
 const aman = (m, kata) => { const s = [m.nama, m.cara, m.karbo ? m.karbo[0] : '', ...m.bahan].join(' ').toLowerCase(); return !kata.some(k => s.includes(k)); };
 function menuCukup(s) { const k = kataHindari(s); return Object.values(MENU).every(p => p.some(m => aman(m, k))); }
 const pool = slot => { const k = kataHindari(db.profil.hindari); return MENU[slot].filter(m => aman(m, k)); };
 const bahanObj = m => m.bahan.map(b => { const [n, q, u, k] = b.split('|'); return { n, q, u, kkal: +k }; });
-function pilih(t, slot) { const p = pool(slot), langkah = p.length % 5 ? 5 : 4, n = dayNo(t) + (+hari(t).ganti[slot] || 0) * langkah; return p[((n % p.length) + p.length) % p.length]; }
+function pilih(t, slot) { const p = pool(slot), langkah = p.length % 5 ? 5 : 4, n = dayNo(t) - dayNo(MENU_MULAI) + (+hari(t).ganti[slot] || 0) * langkah; return p[((n % p.length) + p.length) % p.length]; }
 // Target tinggi memperbesar bahan yang ditimbang juga, bukan hanya karbohidratnya.
 function takar(m, kkal) {
   const f = clamp(kkal / 1500, 1, 1.5);
@@ -89,6 +91,7 @@ function vHari() {
   const t = tgPilih, h = hari(t), c = hitung(t), tot = total(t), sisa = c.kkal - tot, now = today();
   const nama = t === now ? 'Hari ini' : t === addDays(now, -1) ? 'Kemarin' : tgl(t, { weekday: 'long' });
   return `<div class="row"><button data-act="geser" data-n="-1" aria-label="Hari sebelumnya">‹</button><div style="text-align:center"><h1>${nama}</h1><p class="soft">${tgl(t, { day: 'numeric', month: 'long', year: 'numeric' })}</p></div><button data-act="geser" data-n="1" aria-label="Hari berikutnya" ${t >= now ? 'disabled' : ''}>›</button></div>
+  ${now < db.profil.mulai ? `<section class="card"><h3>Mulai ${tgl(db.profil.mulai)}</h3><p class="soft">Lihat menu dan daftar belanjanya di tab Menu. Sebelum itu, halaman ini boleh dipakai untuk mencoba.</p></section>` : ''}
   <section class="card"><p class="soft">${sisa >= 0 ? 'Sisa kalori' : 'Lewat dari target'}</p><div class="big num">${f1(Math.abs(sisa))} <span style="font-size:1rem">kkal</span></div>
     <div class="bar ${sisa < 0 ? 'over' : ''}"><i style="width:${clamp(tot / c.kkal * 100, 0, 100)}%"></i></div><p class="soft num">${f1(tot)} dari ${f1(c.kkal)} kkal</p></section>
   <h2>Menu</h2><section class="card" style="margin:0">${Object.keys(SLOT).map(s => {
@@ -107,20 +110,20 @@ function vHari() {
 }
 
 function vMenu() {
-  const m0 = today(), hr = [...Array(7)].map((_, i) => addDays(m0, i)), agg = new Map();
+  const m0 = today() < db.profil.mulai ? db.profil.mulai : today(), hr = [...Array(7)].map((_, i) => addDays(m0, i)), agg = new Map();
   for (const t of hr) for (const s of Object.keys(SLOT)) for (const b of racik(t, s).items) {
     const k = b.n + '|' + b.u; agg.set(k, (agg.get(k) || 0) + (b.q === '½' ? 0.5 : +b.q));
   }
   const beli = [...agg].sort((a, b) => a[0].localeCompare(b[0], 'id'));
   return `${kepala('Menu 7 hari', `Porsi disesuaikan ke sekitar ${f1(hitung(m0).kkal)} kkal per hari. Tanpa ${esc(kataHindari(db.profil.hindari).join(', ') || 'pantangan')}.`)}
   ${hr.map((t, i) => { const r = Object.keys(SLOT).map(s => [s, racik(t, s)]);
-    return `<section class="card"><div class="row"><h3>${i ? tgl(t) : 'Hari ini'}</h3><span class="soft num">${f1(r.reduce((a, x) => a + x[1].kkal, 0))} kkal</span></div>${r.map(([s, m]) => `<details><summary><span class="soft">${SLOT[s]}:</span> ${esc(m.nama)}</summary>${rincian(m)}</details>`).join('')}</section>`; }).join('')}
-  <h2>Daftar belanja 7 hari</h2><section class="card" style="margin:0"><p class="soft">Untuk 1 orang. Nasi dan bihun dihitung dalam berat matang. Bumbu dapur tidak termasuk.</p>
+    return `<section class="card"><div class="row"><h3>${t === today() ? 'Hari ini' : tgl(t)}</h3><span class="soft num">${f1(r.reduce((a, x) => a + x[1].kkal, 0))} kkal</span></div>${r.map(([s, m]) => `<details><summary><span class="soft">${SLOT[s]}:</span> ${esc(m.nama)}</summary>${rincian(m)}</details>`).join('')}</section>`; }).join('')}
+  <h2>Daftar belanja 7 hari</h2><section class="card" style="margin:0"><p class="soft">Untuk 1 orang. Nasi dihitung dalam berat matang. Bumbu dapur tidak termasuk.</p>
   <ul class="list">${beli.map(([k, q], i) => { const [n, u] = k.split('|'); return `<li><label class="check"><input type="checkbox" id="b-${i}" data-act="belanja" data-k="${esc(k)}" ${db.belanja[k] ? 'checked' : ''}><span class="grow">${esc(n)}</span></label><span class="soft num">${f1(q)} ${u}</span></li>`; }).join('')}</ul>
   <button data-act="resetBelanja" style="margin-top:8px">Kosongkan centang</button></section>`;
 }
 
-const titik = () => { const p = db.profil, o = { ...db.berat }; if (!(p.mulai in o)) o[p.mulai] = p.awal; return Object.entries(o).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([t, b]) => ({ t, x: dayNo(t), b })); };
+const titik = () => { const p = db.profil, o = { ...db.berat }; if (!(p.mulai in o) && (p.mulai <= today() || !Object.keys(o).length)) o[p.mulai] = p.awal; return Object.entries(o).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([t, b]) => ({ t, x: dayNo(t), b })); };
 let geo;
 function grafik() {
   const p = db.profil, d = titik(), W = 340, H = 220, L = 34, R = 12, T = 14, B = 26;
@@ -158,7 +161,7 @@ function vAtur() {
   ${c.terlaluCepat ? '<section class="card warn"><p>Tenggat ini terlalu cepat untuk berat targetmu. Kalori dibatasi di angka yang lebih aman, jadi targetnya mungkin tercapai lebih lambat. Coba mundurkan tanggalnya.</p></section>' : ''}
   ${bmiT < 18.5 ? '<section class="card warn"><p>Berat target ini tergolong kurang untuk tinggi badanmu (BMI di bawah 18,5). Pilih target yang lebih tinggi.</p></section>' : ''}
   <form class="card" data-form="profil"><div class="grid">${num('awal', 'Berat awal (kg)', 30, 250, 0.1)}${num('target', 'Berat target (kg)', 30, 250, 0.1)}${num('tinggi', 'Tinggi (cm)', 130, 210)}${num('usia', 'Usia (tahun)', 18, 90)}
-  <label>Mulai<input type="date" name="mulai" value="${p.mulai}" max="${today()}" required></label><label>Tenggat<input type="date" name="tenggat" value="${p.tenggat}" min="${addDays(today(), 1)}" required></label>
+  <label>Mulai<input type="date" name="mulai" value="${p.mulai}" required></label><label>Tenggat<input type="date" name="tenggat" value="${p.tenggat}" min="${addDays(today(), 1)}" required></label>
   <label class="full">Aktivitas harian<select name="aktivitas">${[[1.2, 'Lebih banyak duduk'], [1.375, 'Ringan: jalan kaki, olahraga 1–3 kali seminggu'], [1.55, 'Sedang: olahraga 3–5 kali seminggu'], [1.725, 'Berat: olahraga hampir tiap hari']].map(([v, l]) => `<option value="${v}" ${p.aktivitas === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
   <label class="full">Makanan yang dihindari, pisahkan dengan koma<input name="hindari" value="${esc(p.hindari)}" maxlength="200"></label></div><button class="main" style="margin-top:16px;width:100%">Simpan pengaturan</button></form>
   <h2>Cadangan data</h2><section class="card" style="margin:0"><p class="soft">Catatanmu hanya tersimpan di browser perangkat ini. Unduh cadangan sesekali supaya tidak hilang.</p><div class="row" style="margin-top:12px;justify-content:flex-start;flex-wrap:wrap"><button data-act="ekspor">Unduh cadangan</button><button data-act="impor">Pulihkan</button><button class="link" style="color:var(--warn)" data-act="hapusSemua">Hapus semua</button></div><input type="file" id="berkas" accept="application/json,.json" hidden></section>
@@ -207,6 +210,7 @@ document.addEventListener('submit', e => {
     case 'berat': db.berat[tgPilih] = +v.berat; toast('Berat tersimpan.'); break;
     case 'profil': {
       if (+v.target >= +v.awal) return toast('Berat target harus lebih rendah dari berat awal.');
+      if (v.tenggat <= v.mulai) return toast('Tenggat harus setelah tanggal mulai.');
       if (!menuCukup(v.hindari)) return toast('Pantangan terlalu banyak sehingga ada waktu makan tanpa menu. Kurangi satu atau dua.');
       Object.assign(p, { awal: +v.awal, target: +v.target, tinggi: +v.tinggi, usia: +v.usia, aktivitas: +v.aktivitas, mulai: v.mulai, tenggat: v.tenggat, hindari: v.hindari.trim() });
       toast('Pengaturan tersimpan.');

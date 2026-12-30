@@ -1,52 +1,46 @@
-/* Data menu. Format bahan: "nama|jumlah|satuan|kkal". Karbo: [nama, kkal per gram];
-   gramnya dihitung otomatis dari target kalori. Kalori adalah perkiraan. */
-const NASI = ['Nasi putih matang', 1.3], MERAH = ['Nasi merah matang', 1.1], KENTANG = ['Kentang rebus', 0.87],
-  UBI = ['Ubi rebus', 0.86], ROTI = ['Roti gandum', 2.5], OAT = ['Oatmeal kering', 3.8], JAGUNG = ['Jagung rebus', 0.96],
-  BIHUN = ['Bihun matang', 1.1], LONTONG = ['Lontong', 1.3];
+/* Menu 7 hari yang berulang tiap minggu. Urutan di tiap daftar = hari ke-1 sampai ke-7,
+   hari ke-1 jatuh pada MENU_MULAI. Format bahan: "nama|jumlah|satuan|kkal".
+   Karbo: [nama, kkal per gram]; gramnya dihitung otomatis dari target kalori. Kalori adalah perkiraan. */
+const MENU_MULAI = '2027-01-06';
+const NASI = ['Nasi putih matang', 1.3], ROTI = ['Roti tawar', 2.65], UBI = ['Ubi rebus', 0.86], KENTANG = ['Kentang rebus', 0.87];
 
 const MENU = {
   sarapan: [
-    { id: 's1', nama: 'Oatmeal susu & pepaya', karbo: OAT, bahan: ['Susu rendah lemak|200|ml|90', 'Pepaya|150|g|65', 'Telur|1|butir|75'], cara: 'Masak oatmeal dengan susu 3–5 menit, beri potongan pepaya. Telurnya direbus.' },
-    { id: 's2', nama: 'Nasi telur dadar sayur', karbo: NASI, bahan: ['Telur|2|butir|150', 'Bayam|75|g|17', 'Minyak|1|sdt|40'], cara: 'Kocok telur dengan bayam iris, dadar dengan 1 sdt minyak.' },
-    { id: 's3', nama: 'Roti gandum telur & tomat', karbo: ROTI, bahan: ['Telur|2|butir|150', 'Tomat|100|g|18', 'Mentimun|100|g|15'], cara: 'Panggang roti, isi dengan telur rebus, tomat, dan mentimun.' },
-    { id: 's4', nama: 'Ubi rebus, telur & edamame', karbo: UBI, bahan: ['Telur|1|butir|75', 'Edamame kupas|80|g|97'], cara: 'Rebus ubi dan telur, sajikan dengan edamame.' },
-    { id: 's5', nama: 'Bubur ayam rumahan', karbo: NASI, bahan: ['Dada ayam|75|g|124', 'Telur|1|butir|75', 'Daun bawang|10|g|3'], cara: 'Masak nasi dengan air kaldu sampai jadi bubur, beri suwiran ayam. Tanpa kerupuk dan cakwe.' },
-    { id: 's6', nama: 'Lontong sayur ringan', karbo: LONTONG, bahan: ['Labu siam|100|g|20', 'Telur|1|butir|75', 'Tahu|75|g|60', 'Santan encer|50|ml|50'], cara: 'Rebus labu siam dan tahu dengan bumbu kuning dan santan encer.' },
-    { id: 's7', nama: 'Kentang rebus & orak-arik telur', karbo: KENTANG, bahan: ['Telur|2|butir|150', 'Wortel|50|g|20', 'Minyak|1|sdt|40'], cara: 'Orak-arik telur dengan wortel serut, sajikan dengan kentang rebus.' },
-    { id: 's8', nama: 'Oatmeal gurih ayam jamur', karbo: OAT, bahan: ['Dada ayam|75|g|124', 'Jamur|50|g|14', 'Bayam|50|g|12'], cara: 'Tumis ayam dan jamur tanpa minyak, masukkan air dan oatmeal, terakhir bayam.' }
+    { id: 'a1', nama: 'Nasi telur dadar', karbo: NASI, bahan: ['Telur|2|butir|150', 'Minyak|1|sdt|40'], cara: 'Kocok telur dengan sedikit garam, lalu dadar.' },
+    { id: 'a2', nama: 'Roti isi telur rebus', karbo: ROTI, bahan: ['Telur|2|butir|150', 'Mentimun|50|g|8'], cara: 'Rebus telur 10 menit. Iris, lalu selipkan di roti dengan mentimun.' },
+    { id: 'a3', nama: 'Ubi dan telur rebus', karbo: UBI, bahan: ['Telur|2|butir|150'], cara: 'Rebus ubi 20 menit. Masukkan telur di 10 menit terakhir.' },
+    { id: 'a4', nama: 'Nasi goreng telur', karbo: NASI, bahan: ['Telur|1|butir|75', 'Kol|50|g|12', 'Minyak|1|sdt|40'], cara: 'Tumis bawang dan telur, masukkan kol dan nasi, beri garam.' },
+    { id: 'a5', nama: 'Nasi orak-arik tahu telur', karbo: NASI, bahan: ['Tahu|75|g|60', 'Telur|1|butir|75', 'Minyak|1|sdt|40'], cara: 'Hancurkan tahu, masak bersama telur sampai kering.' },
+    { id: 'a6', nama: 'Roti, telur rebus, dan susu', karbo: ROTI, bahan: ['Telur|1|butir|75', 'Susu rendah lemak|200|ml|90'], cara: 'Rebus telur 10 menit. Makan dengan roti dan susu tanpa gula.' },
+    { id: 'a7', nama: 'Kentang dan telur rebus', karbo: KENTANG, bahan: ['Telur|2|butir|150'], cara: 'Rebus kentang 20 menit. Masukkan telur di 10 menit terakhir.' }
   ],
   siang: [
-    { id: 'l1', nama: 'Ayam bakar kecap & lalapan', karbo: NASI, bahan: ['Dada ayam|120|g|198', 'Kecap manis|1|sdm|45', 'Mentimun|100|g|15', 'Kol|50|g|12'], cara: 'Lumuri ayam dengan bawang putih dan kecap, panggang di teflon sampai matang.' },
-    { id: 'l2', nama: 'Pepes ikan & sayur asem', karbo: MERAH, bahan: ['Ikan kembung|100|g|167', 'Kacang panjang|50|g|24', 'Labu siam|75|g|15', 'Jagung manis|50|g|48'], cara: 'Bumbui ikan, bungkus aluminium foil, kukus 25 menit. Rebus sayur dengan asam jawa.' },
-    { id: 'l3', nama: 'Gado-gado telur tahu', karbo: LONTONG, bahan: ['Telur|1|butir|75', 'Tahu|75|g|60', 'Kacang panjang|50|g|24', 'Tauge|50|g|15', 'Kol|50|g|12', 'Bumbu kacang|25|g|120'], cara: 'Rebus semua sayur. Siram bumbu kacang secukupnya, tanpa kerupuk.' },
-    { id: 'l4', nama: 'Tumis daging sapi brokoli', karbo: NASI, bahan: ['Daging sapi tanpa lemak|100|g|200', 'Brokoli|150|g|51', 'Minyak|1|sdt|40'], cara: 'Tumis bawang putih dan daging, masukkan brokoli, bumbui saus tiram sedikit.' },
-    { id: 'l5', nama: 'Soto ayam bening', karbo: NASI, bahan: ['Dada ayam|120|g|198', 'Telur|½|butir|38', 'Tauge|50|g|15', 'Kol|50|g|12'], cara: 'Rebus ayam dengan kunyit, serai, dan bawang. Suwir, siram kuah bening.' },
-    { id: 'l6', nama: 'Tuna balado & tumis buncis', karbo: MERAH, bahan: ['Tuna|120|g|158', 'Buncis|100|g|31', 'Cabai & tomat|75|g|20', 'Minyak|2|sdt|80'], cara: 'Panggang tuna, siram balado. Tumis buncis dengan bawang putih.' },
-    { id: 'l7', nama: 'Pecel sayur & tempe bacem', karbo: NASI, bahan: ['Tempe|75|g|145', 'Bayam|75|g|17', 'Tauge|50|g|15', 'Kacang panjang|50|g|24', 'Bumbu kacang|20|g|96'], cara: 'Rebus sayur sebentar. Panggang tempe di teflon, bukan digoreng.' },
-    { id: 'l8', nama: 'Sup ayam kentang wortel', karbo: KENTANG, bahan: ['Dada ayam|130|g|214', 'Wortel|75|g|30', 'Kol|50|g|12', 'Buncis|50|g|15'], cara: 'Rebus ayam sampai empuk, masukkan sayuran, bumbui bawang putih dan pala.' },
-    { id: 'l9', nama: 'Nila bakar & cah kangkung', karbo: NASI, bahan: ['Ikan nila|150|g|192', 'Kangkung|150|g|29', 'Minyak|1|sdt|40', 'Sambal|1|sdm|20'], cara: 'Bakar nila dengan jeruk nipis dan bumbu kuning. Tumis kangkung cepat dengan api besar.' }
+    { id: 'b1', nama: 'Sup ayam wortel kol', karbo: NASI, bahan: ['Dada ayam|120|g|198', 'Wortel|75|g|30', 'Kol|50|g|12'], cara: 'Rebus ayam 15 menit, masukkan sayur, beri bawang putih dan garam.' },
+    { id: 'b2', nama: 'Tempe kecap dan bayam rebus', karbo: NASI, bahan: ['Tempe|100|g|193', 'Bayam|100|g|23', 'Kecap manis|1|sdm|45', 'Minyak|1|sdt|40'], cara: 'Tumis tempe dengan bawang dan kecap. Rebus bayam 2 menit.' },
+    { id: 'b3', nama: 'Ayam kecap dan mentimun', karbo: NASI, bahan: ['Dada ayam|120|g|198', 'Mentimun|100|g|15', 'Kecap manis|1|sdm|45', 'Minyak|1|sdt|40'], cara: 'Tumis bawang dan ayam, beri kecap dan sedikit air, masak sampai meresap.' },
+    { id: 'b4', nama: 'Telur balado dan tumis kangkung', karbo: NASI, bahan: ['Telur|2|butir|150', 'Kangkung|100|g|19', 'Cabai dan tomat|75|g|20', 'Minyak|2|sdt|80'], cara: 'Tumis cabai dan tomat, masukkan telur rebus. Tumis kangkung dengan bawang putih.' },
+    { id: 'b5', nama: 'Ikan nila panggang dan mentimun', karbo: NASI, bahan: ['Ikan nila|150|g|192', 'Mentimun|100|g|15', 'Sambal|1|sdm|20', 'Minyak|1|sdt|40'], cara: 'Bumbui ikan dengan garam dan jeruk nipis, panggang di teflon. Boleh diganti lele.' },
+    { id: 'b6', nama: 'Soto ayam bening', karbo: NASI, bahan: ['Dada ayam|120|g|198', 'Tauge|50|g|15', 'Kol|50|g|12'], cara: 'Rebus ayam dengan bumbu soto siap pakai, suwir, tambahkan tauge dan kol.' },
+    { id: 'b7', nama: 'Tumis ayam buncis', karbo: NASI, bahan: ['Dada ayam|120|g|198', 'Buncis|100|g|31', 'Minyak|1|sdt|40'], cara: 'Tumis bawang dan ayam, masukkan buncis, beri garam dan sedikit air.' }
   ],
   malam: [
-    { id: 'm1', nama: 'Sup tahu, telur & sayur', karbo: NASI, bahan: ['Tahu|150|g|120', 'Telur|1|butir|75', 'Sawi putih|100|g|16', 'Wortel|50|g|20'], cara: 'Rebus kaldu dan sayur, masukkan tahu, terakhir telur kocok.' },
-    { id: 'm2', nama: 'Capcay ayam', karbo: MERAH, bahan: ['Dada ayam|100|g|165', 'Brokoli|75|g|26', 'Wortel|50|g|20', 'Kembang kol|75|g|19', 'Minyak|1|sdt|40'], cara: 'Tumis ayam, masukkan semua sayur dan sedikit air, masak sampai matang tapi renyah.' },
-    { id: 'm3', nama: 'Ikan kukus jahe & pakcoy', karbo: NASI, bahan: ['Ikan dori|150|g|135', 'Pakcoy|150|g|20', 'Minyak wijen|1|sdt|40', 'Kecap asin|1|sdt|4'], cara: 'Kukus ikan dengan jahe 12 menit, siram kecap asin dan minyak wijen.' },
-    { id: 'm4', nama: 'Bihun kuah ayam sawi', karbo: BIHUN, bahan: ['Dada ayam|120|g|198', 'Sawi hijau|100|g|20', 'Tauge|50|g|15'], cara: 'Rebus ayam jadi kaldu, masukkan bihun dan sawi, bumbui bawang putih.' },
-    { id: 'm5', nama: 'Orek tempe & sayur bening', karbo: NASI, bahan: ['Tempe|100|g|193', 'Bayam|100|g|23', 'Kecap manis|½|sdm|23', 'Minyak|½|sdt|20'], cara: 'Tumis tempe dengan kecap. Rebus bayam dengan bawang merah dan temu kunci.' },
-    { id: 'm6', nama: 'Salad ayam panggang & kentang', karbo: KENTANG, bahan: ['Dada ayam|120|g|198', 'Selada|75|g|11', 'Tomat|75|g|14', 'Minyak zaitun|1|sdt|40'], cara: 'Panggang ayam dan iris. Campur sayur dengan minyak zaitun dan jeruk nipis.' },
-    { id: 'm7', nama: 'Udang tumis jagung muda', karbo: MERAH, bahan: ['Udang kupas|150|g|149', 'Jagung muda|75|g|20', 'Buncis|75|g|23', 'Minyak|1|sdt|40'], cara: 'Tumis bawang putih, udang, lalu sayur. Masak 5 menit saja supaya udang tidak alot.' },
-    { id: 'm8', nama: 'Sup ikan kuah kuning & jagung', karbo: JAGUNG, bahan: ['Ikan kakap|150|g|150', 'Tomat|75|g|14', 'Kemangi|20|g|5', 'Minyak|1|sdt|40'], cara: 'Tumis bumbu kuning, beri air, masukkan ikan dan tomat, terakhir kemangi.' },
-    { id: 'm9', nama: 'Tumis tahu buncis ayam cincang', karbo: NASI, bahan: ['Tahu|100|g|80', 'Ayam cincang|75|g|110', 'Buncis|100|g|31', 'Minyak|1|sdt|40'], cara: 'Tumis ayam cincang, masukkan buncis dan tahu, bumbui saus tiram sedikit.' }
+    { id: 'd1', nama: 'Tumis tahu wortel kol', karbo: NASI, bahan: ['Tahu|150|g|120', 'Telur|1|butir|75', 'Wortel|50|g|20', 'Kol|50|g|12', 'Minyak|1|sdt|40'], cara: 'Orak-arik telur, masukkan tahu dan sayur sisa siang, beri garam.' },
+    { id: 'd2', nama: 'Sayur bening bayam dan telur dadar', karbo: NASI, bahan: ['Telur|2|butir|150', 'Bayam|100|g|23', 'Minyak|1|sdt|40'], cara: 'Rebus bayam dengan bawang merah 2 menit. Dadar telurnya.' },
+    { id: 'd3', nama: 'Tempe panggang dan tumis kol', karbo: NASI, bahan: ['Tempe|100|g|193', 'Kol|75|g|18', 'Wortel|50|g|20', 'Minyak|1|sdt|40'], cara: 'Bumbui tempe dengan garam dan bawang putih, panggang di teflon. Tumis sayurnya.' },
+    { id: 'd4', nama: 'Ayam panggang dan tumis kangkung', karbo: NASI, bahan: ['Dada ayam|120|g|198', 'Kangkung|100|g|19', 'Minyak|1|sdt|40'], cara: 'Bumbui ayam dengan garam dan bawang putih, panggang di teflon. Kangkungnya masak sekalian saat siang.' },
+    { id: 'd5', nama: 'Sup tahu sawi telur', karbo: NASI, bahan: ['Tahu|150|g|120', 'Telur|1|butir|75', 'Sawi putih|100|g|16'], cara: 'Rebus tahu dan sawi 5 menit, tuang telur kocok, beri garam.' },
+    { id: 'd6', nama: 'Tumis tahu tauge', karbo: NASI, bahan: ['Tahu|150|g|120', 'Telur|1|butir|75', 'Tauge|100|g|30', 'Minyak|1|sdt|40'], cara: 'Orak-arik telur, masukkan tahu dan tauge, masak 3 menit.' },
+    { id: 'd7', nama: 'Sup ayam buncis wortel', karbo: NASI, bahan: ['Dada ayam|120|g|198', 'Buncis|50|g|15', 'Wortel|50|g|20'], cara: 'Rebus ayam 15 menit, masukkan sayur, beri bawang putih dan garam.' }
   ],
   camilan: [
-    { id: 'c1', nama: 'Apel & kacang almond', bahan: ['Apel|150|g|78', 'Almond|12|g|70'], cara: 'Potong apel, makan dengan sekitar 10 butir almond.' },
-    { id: 'c2', nama: 'Yogurt plain & stroberi', bahan: ['Yogurt plain|150|g|92', 'Stroberi|120|g|38'], cara: 'Pilih yogurt tanpa gula tambahan.' },
-    { id: 'c3', nama: 'Pepaya & telur rebus', bahan: ['Pepaya|180|g|77', 'Telur|1|butir|75'], cara: 'Sajikan pepaya dingin.' },
-    { id: 'c4', nama: 'Edamame rebus', bahan: ['Edamame kupas|120|g|145'], cara: 'Rebus 5 menit, beri sedikit garam.' },
-    { id: 'c5', nama: 'Jeruk & kacang rebus', bahan: ['Jeruk|150|g|71', 'Kacang tanah rebus|25|g|80'], cara: 'Kacangnya direbus, bukan digoreng.' },
-    { id: 'c6', nama: 'Alpukat susu tanpa gula', bahan: ['Alpukat|60|g|96', 'Susu rendah lemak|125|ml|56'], cara: 'Blender dengan es batu, tanpa gula dan susu kental manis.' },
-    { id: 'c7', nama: 'Semangka & keju', bahan: ['Semangka|250|g|75', 'Keju cheddar|20|g|80'], cara: 'Sajikan dingin.' }
+    { id: 'e1', nama: 'Apel dan susu', bahan: ['Apel|150|g|78', 'Susu rendah lemak|150|ml|67'], cara: 'Pilih susu tanpa gula.' },
+    { id: 'e2', nama: 'Pepaya dan kacang rebus', bahan: ['Pepaya|150|g|65', 'Kacang tanah rebus|25|g|80'], cara: 'Kacangnya direbus, bukan digoreng.' },
+    { id: 'e3', nama: 'Jeruk dan susu', bahan: ['Jeruk|150|g|71', 'Susu rendah lemak|150|ml|67'], cara: 'Makan jeruknya utuh, bukan dijus.' },
+    { id: 'e4', nama: 'Semangka dan kacang rebus', bahan: ['Semangka|200|g|60', 'Kacang tanah rebus|25|g|80'], cara: 'Kacangnya direbus, bukan digoreng.' },
+    { id: 'e5', nama: 'Pepaya dan susu', bahan: ['Pepaya|150|g|65', 'Susu rendah lemak|150|ml|67'], cara: 'Pilih susu tanpa gula.' },
+    { id: 'e6', nama: 'Apel dan kacang rebus', bahan: ['Apel|150|g|78', 'Kacang tanah rebus|25|g|80'], cara: 'Kacangnya direbus, bukan digoreng.' },
+    { id: 'e7', nama: 'Jeruk dan kacang rebus', bahan: ['Jeruk|150|g|71', 'Kacang tanah rebus|25|g|80'], cara: 'Kacangnya direbus, bukan digoreng.' }
   ]
 };
 const SLOT = { sarapan: 'Sarapan', siang: 'Makan siang', camilan: 'Camilan', malam: 'Makan malam' };
 const PORSI = { sarapan: 0.28, siang: 0.38, malam: 0.34 };
-if (typeof module !== 'undefined') module.exports = { MENU, SLOT, PORSI };
